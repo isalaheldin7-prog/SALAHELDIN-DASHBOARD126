@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Journal Pro 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+--bg:#0b0f1a; --sidebar-bg:#161b2d; --card-bg:#1c253d; --accent:#3b82f6;
+--text:#ffffff; --success:#10b981; --danger:#ef4444; --be-blue:#007bff; --neutral:#94a3b8;
+}
+* { box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+body { margin:0; background:var(--bg); color:var(--text); display:flex; overflow-x:hidden; }
+.sidebar { width:260px; background:var(--sidebar-bg); height:100vh; position:fixed; left:-260px; transition:0.3s; z-index:9999; border-right:1px solid #2d3748; }
+.sidebar.active { left:0; }
+.sidebar-header { padding:30px; text-align:center; font-weight:bold; color:var(--accent); border-bottom:1px solid #2d3748; }
+.sidebar ul { list-style:none; padding:0; }
+.sidebar li { padding:15px 25px; cursor:pointer; display:flex; align-items:center; gap:15px; color:var(--neutral); transition:0.2s; }
+.sidebar li:hover { background:#252f48; color:white; }
+.main { flex:1; padding:25px; transition:0.3s; width:100%; position:relative; }
+header { display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; background:var(--sidebar-bg); padding:15px; border-radius:12px; position:sticky; top:0; z-index:1000; }
+#menu-btn { font-size:28px; background:none; border:none; color:white; cursor:pointer; }
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:25px; }
+.card { background:var(--card-bg); padding:15px; border-radius:12px; border-bottom:3px solid transparent; }
+.card h5 { margin:0; font-size:0.7rem; color:var(--neutral); }
+.card p { margin:8px 0 0; font-size:1.1rem; font-weight:bold; }
+.table-wrapper { overflow-x:auto; background:var(--card-bg); border-radius:12px; border:1px solid #2d3748; }
+table { width:100%; border-collapse:collapse; min-width:1000px; text-align:right; }
+th { background:#252f48; padding:12px; font-size:0.8rem; color:var(--neutral); }
+td { padding:12px; border-bottom:1px solid #2d3748; font-size:0.85rem; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+.day { min-height:90px; background:#252f48; border-radius:10px; padding:10px; border:1px solid transparent; display:flex; flex-direction:column; justify-content:space-between; }
+.day.green { background: rgba(16,185,129,0.2); border-color:var(--success); }
+.day.red { background: rgba(239,68,68,0.2); border-color:var(--danger); }
+.day.blue { background: rgba(0,123,255,0.3); border-color:var(--be-blue); }
+.day.no-trade { background:#3d3f51; color:#888; border-color:#555; display:flex; justify-content:center; align-items:center; font-weight:bold; }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:15px; background:var(--card-bg); padding:25px; border-radius:15px; }
+input, select, textarea { padding:12px; border-radius:8px; border:1px solid #2d3748; background:#0b0f1a; color:white; outline:none; }
+.btn-save { grid-column:1/-1; padding:15px; background:var(--accent); border:none; color:white; border-radius:10px; font-weight:bold; cursor:pointer; }
+.hidden { display:none; }
+.news-grid { display:grid; grid-template-columns:1fr; gap:10px; max-height:500px; overflow-y:auto; background:var(--card-bg); padding:15px; border-radius:12px; }
+.news-item { padding:10px; border-bottom:1px solid #2d3748; display:flex; justify-content:space-between; align-items:center; }
+.news-item.high { background: rgba(239,68,68,0.2); }
+.news-item.medium { background: rgba(249,115,22,0.2); }
+.news-item.low { background: rgba(16,185,129,0.2); }
+</style>
+</head>
+<body>
+<nav class="sidebar" id="sidebar">
+<div class="sidebar-header">JOURNAL PRO 2026</div>
+<ul>
+<li onclick="showSection('dashboard')"><i data-lucide="layout-dashboard"></i> Dashboard</li>
+<li onclick="showSection('add-trade')"><i data-lucide="plus-circle"></i> Add Trade</li>
+<li onclick="showSection('history')"><i data-lucide="list"></i> Trade Log</li>
+<li onclick="showSection('calendar-sec')"><i data-lucide="calendar"></i> Calendar</li>
+<li onclick="showSection('chart-sec')"><i data-lucide="trending-up"></i> Performance Chart</li>
+<li onclick="showSection('news-sec')"><i data-lucide="file-text"></i> News</li>
+<li onclick="showSection('settings-sec')"><i data-lucide="settings"></i> Settings</li>
+</ul>
+</nav>
+<div class="main">
+<header>
+<button id="menu-btn">☰</button>
+<h2 id="page-title">Dashboard</h2>
+</header>
+
+<!-- Dashboard -->
+<section id="dashboard">
+<div class="stats-grid">
+<div class="card" style="border-color: var(--accent)"><h5>Capital</h5><p id="stat-cap">$0</p></div>
+<div class="card"><h5>Current Balance</h5><p id="stat-bal">$0</p></div>
+<div class="card"><h5>Daily DD Rem.</h5><p id="stat-ddd" style="color:var(--danger)">$0</p></div>
+<div class="card"><h5>Max DD Rem.</h5><p id="stat-mdd" style="color:var(--danger)">$0</p></div>
+<div class="card"><h5>Target Rem.</h5><p id="stat-target" style="color:var(--success)">$0</p></div>
+<div class="card"><h5>Payout</h5><p id="stat-payout">$0</p></div>
+<div class="card"><h5>Largest Win</h5><p id="stat-lwin" style="color:var(--success)">$0</p></div>
+<div class="card"><h5>Largest Loss</h5><p id="stat-lloss" style="color:var(--danger)">$0</p></div>
+<div class="card"><h5>Account %</h5><p id="stat-perc">0%</p></div>
+</div>
+</section>
+
+<!-- Add Trade -->
+<section id="add-trade" class="hidden">
+<form id="tradeForm" class="form-grid">
+<input type="date" id="t-date" required>
+<input type="text" id="t-asset" placeholder="Asset (XAUUSD)" required>
+<select id="t-type"><option>Buy</option><option>Sell</option></select>
+<input type="number" id="t-lot" placeholder="Lot Size">
+<input type="number" id="t-entry" placeholder="Entry Price">
+<input type="number" id="t-exit" placeholder="Exit Price">
+<input type="number" id="t-pl-auto" placeholder="P/L Auto" readonly>
+<input type="number" id="t-pl-manual" placeholder="P/L Manual (Override)">
+<select id="t-status" onchange="handlePLAuto()">
+<option value="Manual">Manual</option>
+<option value="TP">TP</option>
+<option value="SL">SL</option>
+<option value="BE">BE</option>
+</select>
+<input type="text" id="t-link" placeholder="Trade Link">
+<input type="text" id="t-strat" placeholder="Strategy">
+<input type="text" id="t-session" placeholder="Session">
+<input type="text" id="t-duration" placeholder="Duration">
+<input type="text" id="t-mood" placeholder="Mood">
+<textarea id="t-notes" placeholder="Notes" style="grid-column:1/-1"></textarea>
+<button type="submit" class="btn-save">حفظ الصفقة</button>
+</form>
+</section>
+
+<!-- History -->
+<section id="history" class="hidden">
+<div class="table-wrapper">
+<table id="tradeTable">
+<thead>
+<tr><th>Date</th><th>Asset</th><th>Type</th><th>P/L</th><th>Status</th><th>Link</th><th>Strategy</th><th>Session</th><th>Duration</th><th>Mood</th><th>Notes</th><th>Delete</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
+
+<!-- Calendar -->
+<section id="calendar-sec" class="hidden">
+<div class="calendar-grid" id="calendarGrid"></div>
+</section>
+
+<!-- Chart -->
+<section id="chart-sec" class="hidden">
+<div style="height:450px; background:var(--card-bg); padding:20px; border-radius:15px;">
+<canvas id="mainChart"></canvas>
+</div>
+</section>
+
+<!-- News -->
+<section id="news-sec" class="hidden">
+<select id="newsFilter" onchange="filterNews()">
+<option value="All">All</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+<div class="news-grid" id="newsGrid">Loading news...</div>
+</section>
+
+<!-- Settings -->
+<section id="settings-sec" class="hidden">
+<div class="form-grid">
+<label>Capital</label><input type="number" id="s-cap" value="10000">
+<label>Daily DD %</label><input type="number" id="s-ddd" value="5">
+<label>Max DD %</label><input type="number" id="s-mdd" value="10">
+<label>Target %</label><input type="number" id="s-target" value="8">
+<label>Payout</label><input type="number" id="s-payout" value="0">
+<button class="btn-save" onclick="updateSettings()">تحديث الإعدادات</button>
+</div>
+</section>
+
+<script>
+let trades = JSON.parse(localStorage.getItem('trades'))||[];
+let settings = JSON.parse(localStorage.getItem('settings'))||{cap:10000,ddd:5,mdd:10,target:8,payout:0};
+let chart;
+document.getElementById('menu-btn').onclick = ()=>document.getElementById('sidebar').classList.toggle('active');
+
+function showSection(id){
+document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.getElementById('sidebar').classList.remove('active');
+if(id==='chart-sec') renderChart();
+if(id==='calendar-sec') renderCalendar();
+if(id==='news-sec') fetchNews();
+document.getElementById('page-title').innerText=id.toUpperCase();
+}
+
+// حساب P/L تلقائي قبل اختيار الحالة
+function handlePLAuto(){
+let entry= parseFloat(document.getElementById('t-entry').value)||0;
+let exit= parseFloat(document.getElementById('t-exit').value)||0;
+let autoPL= exit-entry;
+document.getElementById('t-pl-auto').value= autoPL.toFixed(2);
+let manualPL= parseFloat(document.getElementById('t-pl-manual').value);
+if(!isNaN(manualPL)) document.getElementById('t-pl-auto').value= manualPL;
+const status=document.getElementById('t-status').value;
+if(status==='BE') document.getElementById('t-pl-auto').value=0;
+if(status==='SL' && document.getElementById('t-pl-auto').value>0) document.getElementById('t-pl-auto').value=-Math.abs(document.getElementById('t-pl-auto').value);
+if(status==='TP' && document.getElementById('t-pl-auto').value<0) document.getElementById('t-pl-auto').value=Math.abs(document.getElementById('t-pl-auto').value);
+}
+
+document.getElementById('tradeForm').onsubmit=(e)=>{
+e.preventDefault();
+let trade={
+id:Date.now(),date:document.getElementById('t-date').value,
+asset:document.getElementById('t-asset').value,
+type:document.getElementById('t-type').value,
+lot:document.getElementById('t-lot').value,
+entry:document.getElementById('t-entry').value,
+exit:document.getElementById('t-exit').value,
+pl:parseFloat(document.getElementById('t-pl-auto').value),
+status:document.getElementById('t-status').value,
+link:document.getElementById('t-link').value,
+strat:document.getElementById('t-strat').value,
+session:document.getElementById('t-session').value,
+duration:document.getElementById('t-duration').value,
+mood:document.getElementById('t-mood').value,
+notes:document.getElementById('t-notes').value
+};
+trades.push(trade);
+localStorage.setItem('trades',JSON.stringify(trades));
+updateUI();
+e.target.reset();
+alert('تمت الإضافة!');
+};
+
+function updateUI(){
+let totalPL= trades.reduce((a,b)=>a+b.pl,0);
+let balance=settings.cap+totalPL;
+document.getElementById('stat-cap').innerText='$'+settings.cap;
+document.getElementById('stat-bal').innerText='$'+balance.toFixed(2);
+document.getElementById('stat-perc').innerText=((totalPL/settings.cap)*100).toFixed(2)+'%';
+let targetPrice=settings.cap+(settings.cap*settings.target/100);
+document.getElementById('stat-target').innerText='$'+Math.max(0,targetPrice-balance).toFixed(2);
+renderHistory();
+}
+
+function renderHistory(){
+const tbody=document.querySelector('#tradeTable tbody');
+tbody.innerHTML=trades.map(t=>`<tr>
+<td>${t.date}</td><td>${t.asset}</td><td>${t.type}</td>
+<td style="color:${t.pl>=0?'var(--success)':'var(--danger)'}">${t.pl}$</td>
+<td>${t.status}</td>
+<td>${t.link?`<a href='${t.link}' target='_blank'>View</a>`:''}</td>
+<td>${t.strat}</td><td>${t.session}</td><td>${t.duration}</td>
+<td>${t.mood}</td><td>${t.notes}</td>
+<td><button onclick='deleteTrade(${t.id})' style='color:red;background:none;border:none;cursor:pointer'>✖</button></td>
+</tr>`).join('');
+}
+
+function deleteTrade(id){trades=trades.filter(t=>t.id!==id);localStorage.setItem('trades',JSON.stringify(trades));updateUI();}
+
+// Calendar
+function renderCalendar(){
+const grid=document.getElementById('calendarGrid');grid.innerHTML='';
+let today=new Date();
+let daysInMonth=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+for(let d=1;d<=daysInMonth;d++){
+let dateStr=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+let dayTrades=trades.filter(t=>t.date===dateStr);
+let dayPL=dayTrades.reduce((a,b)=>a+b.pl,0);
+let cls='',label='';
+if(dayTrades.length>0){
+if(dayPL>0){cls='green';label=dayPL+'$';}
+else if(dayPL<0){cls='red';label=dayPL+'$';}
+else{cls='blue';label='BE';}
+}else{cls='no-trade';label='NO TRADE';}
+grid.innerHTML+=`<div class="day ${cls}"><b>${d}</b><br><small>${label}</small></div>`;
+}}
+
+// Chart
+function renderChart(){
+const ctx=document.getElementById('mainChart').getContext('2d');
+if(chart) chart.destroy();
+let cur=settings.cap;
+let dataP=[settings.cap,...trades.map(t=>{cur+=t.pl;return cur;})];
+chart=new Chart(ctx,{type:'line',data:{labels:['Start',...trades.map(t=>t.date)],datasets:[{label:'Equity Curve',data:dataP,borderColor:'#3b82f6',tension:0.1,fill:true,backgroundColor:'rgba(59,130,246,0.1)'},{label:'Daily DD',data:Array(dataP.length).fill(settings.cap*(1-settings.ddd/100)),borderColor:'orange',borderDash:[5,5],pointRadius:0},{label:'Max DD',data:Array(dataP.length).fill(settings.cap*(1-settings.mdd/100)),borderColor:'red',borderDash:[5,5],pointRadius:0},{label:'Target',data:Array(dataP.length).fill(settings.cap*(1+settings.target/100)),borderColor:'green',borderDash:[5,5],pointRadius:0}]},options:{responsive:true,plugins:{legend:{display:true}}}});
+}
+
+// Settings
+function updateSettings(){
+settings.cap=parseFloat
